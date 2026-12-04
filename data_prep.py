@@ -65,3 +65,5 @@ def split_data(df, test_size, seed):
     )
 
     return X_train, X_test, y_train, y_test
+
+LAB8_FORMAT_PROBE = [1,2,3]
