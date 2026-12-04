@@ -1,17 +1,13 @@
 import json
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from config import get_config
-from train import train_model
-from evaluate import evaluate_model
 
+from config import get_config
+from evaluate import evaluate_model
+from train import train_model
 
 # Stan wykonywania pipeline'u
-pipeline_status = {
-    "status": "starting",
-    "model_ready": False,
-    "accuracy": None
-}
+pipeline_status = {"status": "starting", "model_ready": False, "accuracy": None}
 
 
 class StatusHandler(BaseHTTPRequestHandler):
@@ -24,20 +20,11 @@ class StatusHandler(BaseHTTPRequestHandler):
             self.send_error(404, "Nieznana sciezka")
             return
 
-        content = json.dumps(
-            pipeline_status,
-            indent=2
-        ).encode("utf-8")
+        content = json.dumps(pipeline_status, indent=2).encode("utf-8")
 
         self.send_response(200)
-        self.send_header(
-            "Content-Type",
-            "application/json"
-        )
-        self.send_header(
-            "Content-Length",
-            str(len(content))
-        )
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(content)))
         self.end_headers()
 
         self.wfile.write(content)
@@ -63,9 +50,7 @@ def main():
     results_exists = config["RESULTS_PATH"].is_file()
 
     if not model_exists or not results_exists:
-        raise RuntimeError(
-            "Brak modelu lub raportu po zakonczeniu pipeline'u."
-        )
+        raise RuntimeError("Brak modelu lub raportu po zakonczeniu pipeline'u.")
 
     elapsed = time.perf_counter() - start_time
 
@@ -80,15 +65,9 @@ def main():
     print(f"Wyniki zapisane: {config['RESULTS_PATH']}", flush=True)
 
     # Serwer statusu utrzymuje kontener aktywny
-    server = HTTPServer(
-        ("0.0.0.0", 5000),
-        StatusHandler
-    )
+    server = HTTPServer(("0.0.0.0", 5000), StatusHandler)
 
-    print(
-        "Serwer statusu dziala na porcie 5000",
-        flush=True
-    )
+    print("Serwer statusu dziala na porcie 5000", flush=True)
 
     server.serve_forever()
 

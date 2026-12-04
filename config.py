@@ -3,7 +3,6 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-
 # Katalog glowny projektu
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -19,9 +18,7 @@ def get_required_env(name):
     value = os.getenv(name)
 
     if value is None or not value.strip():
-        raise ValueError(
-            f"Brak wymaganego parametru w .env: {name}"
-        )
+        raise ValueError(f"Brak wymaganego parametru w .env: {name}")
 
     return value.strip()
 
@@ -35,10 +32,8 @@ def get_config():
         "DATA_PATH": BASE_DIR / get_required_env("DATA_PATH"),
         "MODEL_PATH": BASE_DIR / get_required_env("MODEL_PATH"),
         "RESULTS_PATH": BASE_DIR / get_required_env("RESULTS_PATH"),
-
         "TEST_SIZE": float(get_required_env("TEST_SIZE")),
         "RANDOM_SEED": int(get_required_env("RANDOM_SEED")),
-
         "MODEL_TYPE": get_required_env("MODEL_TYPE"),
         "MAX_ITER": int(get_required_env("MAX_ITER")),
     }
@@ -51,9 +46,6 @@ def get_config():
         raise ValueError("MAX_ITER musi byc dodatni.")
 
     if config["MODEL_TYPE"] != "logistic_regression":
-        raise ValueError(
-            "Nieobslugiwany MODEL_TYPE. "
-            "Dostepny: logistic_regression."
-        )
+        raise ValueError("Nieobslugiwany MODEL_TYPE. Dostepny: logistic_regression.")
 
     return config

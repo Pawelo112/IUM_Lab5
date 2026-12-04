@@ -1,8 +1,6 @@
 import joblib
-from sklearn.metrics import (
-    accuracy_score,
-    classification_report
-)
+from sklearn.metrics import accuracy_score, classification_report
+
 from config import get_config
 from data_prep import load_data, split_data
 
@@ -20,10 +18,8 @@ def evaluate_model():
     df = load_data(config["DATA_PATH"])
 
     # Odtworzenie identycznego podzialu
-    X_train, X_test, y_train, y_test = split_data(
-        df,
-        test_size=config["TEST_SIZE"],
-        seed=config["RANDOM_SEED"]
+    _X_train, X_test, _y_train, y_test = split_data(
+        df, test_size=config["TEST_SIZE"], seed=config["RANDOM_SEED"]
     )
 
     # Lokalizacja wytrenowanego modelu
@@ -32,8 +28,7 @@ def evaluate_model():
     # Kontrola istnienia modelu
     if not model_path.is_file():
         raise FileNotFoundError(
-            f"Nie znaleziono modelu: {model_path}. "
-            "Najpierw uruchom train.py."
+            f"Nie znaleziono modelu: {model_path}. Najpierw uruchom train.py."
         )
 
     # Wczytanie zapisanego Pipeline
@@ -45,11 +40,7 @@ def evaluate_model():
     # Obliczenie metryk
     accuracy = accuracy_score(y_test, y_pred)
 
-    report = classification_report(
-        y_test,
-        y_pred,
-        zero_division=0
-    )
+    report = classification_report(y_test, y_pred, zero_division=0)
 
     print(f"Accuracy: {accuracy:.4f}")
     print("\nClassification report:")
@@ -57,10 +48,7 @@ def evaluate_model():
 
     # Przygotowanie pliku wynikowego
     results_path = config["RESULTS_PATH"]
-    results_path.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    results_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Zapis wynikow
     with open(results_path, "w", encoding="utf-8") as file:

@@ -1,0 +1,19 @@
+# Obraz ML przygotowany w laboratorium 5
+FROM ium-lab5-ml:1.0
+
+USER root
+
+# Git potrzebny do pobrania kodu repozytorium
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instalacja narzedzia uv
+RUN python -m pip install --no-cache-dir uv
+
+# Katalog cache dostepny dla agenta Jenkins
+ENV UV_CACHE_DIR=/tmp/uv-cache
+ENV UV_PYTHON_DOWNLOADS=never
+
+# Domyslny katalog roboczy
+WORKDIR /app

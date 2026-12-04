@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
@@ -17,9 +18,7 @@ def load_data(path):
 
     # Kontrola istnienia pliku
     if not path.is_file():
-        raise FileNotFoundError(
-            f"Nie znaleziono pliku danych: {path}"
-        )
+        raise FileNotFoundError(f"Nie znaleziono pliku danych: {path}")
 
     # Wczytanie danych
     df = pd.read_csv(path)
@@ -30,9 +29,7 @@ def load_data(path):
 
     # Kontrola obecnosci etykiety klasy
     if "target" not in df.columns:
-        raise ValueError(
-            "Brak wymaganej kolumny 'target'."
-        )
+        raise ValueError("Brak wymaganej kolumny 'target'.")
 
     return df
 
@@ -56,9 +53,7 @@ def split_data(df, test_size, seed):
         raise ValueError("Brak kolumny 'target'.")
 
     if not 0 < test_size < 1:
-        raise ValueError(
-            "test_size musi byc wieksze od 0 i mniejsze od 1."
-        )
+        raise ValueError("test_size musi byc wieksze od 0 i mniejsze od 1.")
 
     # Oddzielenie cech i etykiet
     X = df.drop(columns=["target"])
@@ -66,11 +61,7 @@ def split_data(df, test_size, seed):
 
     # Podzial z zachowaniem proporcji klas
     X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=test_size,
-        random_state=seed,
-        stratify=y
+        X, y, test_size=test_size, random_state=seed, stratify=y
     )
 
     return X_train, X_test, y_train, y_test

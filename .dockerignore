@@ -32,3 +32,9 @@ Thumbs.db
 
 # Osobna usluga visualize
 visualize/
+
+# Ruff
+.ruff_cache/
+
+# Model generowany przez Jenkins
+model.pkl

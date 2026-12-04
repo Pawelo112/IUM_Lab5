@@ -1,8 +1,10 @@
 import time
+
 import joblib
+from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.linear_model import LogisticRegression
+
 from config import get_config
 from data_prep import load_data, split_data
 
@@ -19,10 +21,8 @@ def train_model():
     df = load_data(config["DATA_PATH"])
 
     # Podzial danych
-    X_train, X_test, y_train, y_test = split_data(
-        df,
-        test_size=config["TEST_SIZE"],
-        seed=config["RANDOM_SEED"]
+    X_train, X_test, y_train, _y_test = split_data(
+        df, test_size=config["TEST_SIZE"], seed=config["RANDOM_SEED"]
     )
 
     print(f"Liczba obserwacji: {len(df)}")
@@ -30,13 +30,17 @@ def train_model():
     print(f"Zbior testowy: {X_test.shape}")
 
     # Utworzenie Pipeline
-    model = Pipeline([
-        ("scaler", StandardScaler()),
-        ("classifier", LogisticRegression(
-            max_iter=config["MAX_ITER"],
-            random_state=config["RANDOM_SEED"]
-        ))
-    ])
+    model = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            (
+                "classifier",
+                LogisticRegression(
+                    max_iter=config["MAX_ITER"], random_state=config["RANDOM_SEED"]
+                ),
+            ),
+        ]
+    )
 
     # Pomiar czasu treningu
     start = time.perf_counter()
@@ -48,10 +52,7 @@ def train_model():
 
     # Utworzenie katalogu modeli
     model_path = config["MODEL_PATH"]
-    model_path.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    model_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Zapis wytrenowanego modelu
     joblib.dump(model, model_path)

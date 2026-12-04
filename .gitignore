@@ -26,3 +26,9 @@ Thumbs.db
 *.log
 
 !.env.example
+
+# Ruff
+.ruff_cache/
+
+# Model generowany przez Jenkins
+model.pkl
