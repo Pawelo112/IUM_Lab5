@@ -84,3 +84,8 @@ def test_load_missing_file(tmp_path):
 
     with pytest.raises(FileNotFoundError):
         load_data(missing_path)
+
+
+# Celowy blad testu do weryfikacji Jenkins CI
+def test_intentional_jenkins_failure():
+    assert 2 + 2 == 5
