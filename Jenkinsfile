@@ -31,7 +31,7 @@ pipeline {
                     uv --version
 
                     uv venv --python /usr/local/bin/python .venv
-                    uv pip install --python .venv/bin/python -r requirements.txt
+                    uv pip install --link-mode=copy --python .venv/bin/python -r requirements.txt
                 '''
             }
         }
@@ -47,7 +47,7 @@ pipeline {
         // ETAP 4 - testy jednostkowe
         stage('Test') {
             steps {
-                sh 'uv run pytest tests -v'
+                sh 'uv run python -m pytest tests -v'
             }
         }
 
