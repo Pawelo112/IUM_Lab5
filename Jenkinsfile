@@ -32,6 +32,8 @@ pipeline {
         RANDOM_SEED = '42'
         MODEL_TYPE = 'logistic_regression'
 
+        MAX_ITER = "${params.MAX_ITER ?: '1000'}"
+
         // Minimalna wymagana jakosc modelu
         MIN_ACCURACY = '0.90'
     }
