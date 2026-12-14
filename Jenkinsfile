@@ -35,7 +35,7 @@ pipeline {
         MAX_ITER = "${params.MAX_ITER ?: '1000'}"
 
         // Minimalna wymagana jakosc modelu
-        MIN_ACCURACY = '0.90'
+        MIN_ACCURACY = '1.01'
     }
 
     stages {
