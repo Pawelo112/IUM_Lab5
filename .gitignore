@@ -32,3 +32,6 @@ Thumbs.db
 
 # Model generowany przez Jenkins
 model.pkl
+
+# Artefakty generowane przez pipeline ML
+metrics.json

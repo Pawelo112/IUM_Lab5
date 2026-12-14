@@ -1,6 +1,6 @@
 pipeline {
 
-    // Agent Docker bazujacy na obrazie ML z laboratorium 5
+    // Agent Docker przygotowany w laboratorium 8
     agent {
         docker {
             image 'ium-lab8-ml:1.0'
@@ -13,6 +13,29 @@ pipeline {
         timeout(time: 15, unit: 'MINUTES')
     }
 
+    // Parametr dostepny podczas uruchamiania buildu
+    parameters {
+        string(
+            name: 'MAX_ITER',
+            defaultValue: '1000',
+            description: 'Maksymalna liczba iteracji LogisticRegression',
+            trim: true
+        )
+    }
+
+    // Wspolna konfiguracja etapow ML
+    environment {
+        DATA_PATH = 'data/wine.csv'
+        MODEL_PATH = 'models/wine_model.joblib'
+        RESULTS_PATH = 'results/wyniki.txt'
+        TEST_SIZE = '0.2'
+        RANDOM_SEED = '42'
+        MODEL_TYPE = 'logistic_regression'
+
+        // Minimalna wymagana jakosc modelu
+        MIN_ACCURACY = '0.90'
+    }
+
     stages {
 
         // ETAP 1 - pobranie aktualnego kodu
@@ -23,7 +46,7 @@ pipeline {
             }
         }
 
-        // ETAP 2 - instalacja zaleznosci przez uv
+        // ETAP 2 - przygotowanie zaleznosci
         stage('Build') {
             steps {
                 sh '''
@@ -31,7 +54,10 @@ pipeline {
                     uv --version
 
                     uv venv --python /usr/local/bin/python .venv
-                    uv pip install --link-mode=copy --python .venv/bin/python -r requirements.txt
+
+                    uv pip install --link-mode=copy \
+                        --python .venv/bin/python \
+                        -r requirements.txt
                 '''
             }
         }
@@ -51,33 +77,44 @@ pipeline {
             }
         }
 
-        // ETAP 5 - trening i ewaluacja modelu
-        stage('Train') {
-
-            environment {
-                DATA_PATH = 'data/wine.csv'
-                MODEL_PATH = 'models/wine_model.joblib'
-                RESULTS_PATH = 'results/wyniki.txt'
-                TEST_SIZE = '0.2'
-                RANDOM_SEED = '42'
-                MODEL_TYPE = 'logistic_regression'
-                MAX_ITER = '1000'
-            }
-
+        // ETAP 5 - walidacja i podzial danych
+        stage('Data prep') {
             steps {
                 sh '''
-                    mkdir -p models results
+                    echo "Przygotowanie danych ML"
 
-                    uv run python train.py
-                    uv run python evaluate.py
+                    uv run python prepare_data.py
 
-                    echo "Zapis modelu w formacie pickle"
+                    ls -lh models/prepared_data.joblib
+                '''
+            }
+        }
 
-                    uv run python -c "import joblib, pickle; from pathlib import Path; model = joblib.load('models/wine_model.joblib'); Path('model.pkl').write_bytes(pickle.dumps(model, protocol=pickle.HIGHEST_PROTOCOL)); print('model.pkl generated')"
+        // ETAP 6 - trening modelu
+        stage('Train') {
+            steps {
+                withEnv(["MAX_ITER=${params.MAX_ITER}"]) {
+                    sh '''
+                        echo "Parametr treningu MAX_ITER=$MAX_ITER"
 
-                    uv run python -c "import pickle; from pathlib import Path; model = pickle.loads(Path('model.pkl').read_bytes()); print('Model verified:', type(model).__name__)"
+                        uv run python train_prepared.py
 
-                    ls -lh model.pkl
+                        ls -lh model.pkl
+                    '''
+                }
+            }
+        }
+
+        // ETAP 7 - ewaluacja i prog jakosci
+        stage('Evaluate') {
+            steps {
+                sh '''
+                    echo "Wymagany prog Accuracy: $MIN_ACCURACY"
+
+                    uv run python evaluate_prepared.py \
+                        --min-accuracy "$MIN_ACCURACY"
+
+                    cat metrics.json
                 '''
             }
         }
@@ -88,18 +125,25 @@ pipeline {
 
         // Archiwizacja tylko po poprawnym przebiegu
         success {
-            archiveArtifacts artifacts: 'model.pkl, results/wyniki.txt',
+            sh '''
+                test -s model.pkl
+                test -s metrics.json
+                test -s results/wyniki.txt
+            '''
+
+            archiveArtifacts artifacts: 'model.pkl, metrics.json, results/wyniki.txt',
                              fingerprint: true,
                              allowEmptyArchive: false
 
-            echo 'Pipeline zakonczony poprawnie.'
-            echo 'Model i raport zostaly zarchiwizowane.'
+            echo 'Pipeline ML zakonczony poprawnie.'
+            echo 'Model spelnia wymagany prog jakosci.'
+            echo 'Model, metryki i raport zostaly zarchiwizowane.'
         }
 
+        // Brak archiwizacji przy niepowodzeniu
         failure {
-            echo 'Pipeline zakonczony niepowodzeniem.'
+            echo 'Pipeline ML zakonczony niepowodzeniem.'
             echo 'Model nie zostanie zarchiwizowany.'
         }
     }
 }
-
